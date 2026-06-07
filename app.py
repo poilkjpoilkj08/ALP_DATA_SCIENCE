@@ -305,9 +305,34 @@ elif current_tab == "Model Parameters & Prediction":
         u_job = c_in1.selectbox("Occupation", df['Occupation'].unique())
         
     with c_in2:
-        u_duration = c_in2.slider("Sleep Duration (Hours)", float(df['Sleep Duration'].min()), float(df['Sleep Duration'].max()), float(df['Sleep Duration'].median()), 0.1)
-        u_quality = c_in2.slider("Sleep Quality Rating", int(df['Quality of Sleep'].min()), int(df['Quality of Sleep'].max()), int(df['Quality of Sleep'].median()))
-        u_stress = c_in2.slider("Stress Level Rating", int(df['Stress Level'].min()), int(df['Stress Level'].max()), int(df['Stress Level'].median()))
+        u_duration = c_in2.slider(
+        "Sleep Duration (Hours)",
+        float(df['Sleep Duration'].min()),
+        float(df['Sleep Duration'].max()),
+        float(df['Sleep Duration'].median()),
+        0.1
+    )
+
+        u_quality = c_in2.slider(
+        "Sleep Quality Rating",
+        int(df['Quality of Sleep'].min()),
+        int(df['Quality of Sleep'].max()),
+        int(df['Quality of Sleep'].median())
+    )
+
+        u_stress = c_in2.slider(
+        "Stress Level Rating",
+        int(df['Stress Level'].min()),
+        int(df['Stress Level'].max()),
+        int(df['Stress Level'].median())
+    )
+
+        u_activity = c_in2.slider(
+        "Physical Activity Level (minutes/day)",
+        int(df['Physical Activity Level'].min()),
+        int(df['Physical Activity Level'].max()),
+        int(df['Physical Activity Level'].median())
+    )
     with c_in3:
         u_bmi = c_in3.selectbox("BMI Category", df['BMI Category'].unique())
         u_heart = c_in3.number_input("Heart Rate (BPM)", int(df['Heart Rate'].min()), int(df['Heart Rate'].max()), int(df['Heart Rate'].median()))
@@ -330,7 +355,7 @@ elif current_tab == "Model Parameters & Prediction":
         user_df = pd.DataFrame([{
             'Gender': u_gender, 'Age': u_age, 'Occupation': u_job,
             'Sleep Duration': u_duration, 'Quality of Sleep': u_quality,
-            'Physical Activity Level': 60, 'Stress Level': u_stress, 'BMI Category': u_bmi,
+            'Physical Activity Level': u_activity, 'Stress Level': u_stress, 'BMI Category': u_bmi,
             'Heart Rate': u_heart, 'Daily Steps': u_steps, 'Systolic_BP': u_sys, 'Diastolic_BP': u_dia
         }])
         
