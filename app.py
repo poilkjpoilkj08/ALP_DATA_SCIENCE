@@ -72,7 +72,7 @@ df = load_clean_data()
 X = df.drop(['Sleep Disorder', 'Blood Pressure', 'Person ID'], axis=1, errors='ignore')
 y = df['Sleep Disorder']
 
-cat_cols = X.select_dtypes(include=['object']).columns
+cat_cols = X.select_dtypes(include=['object', 'string']).columns
 encoders = {}
 X_encoded = X.copy()
 
@@ -139,7 +139,7 @@ with m6:
     st.markdown("<div class='kpi-box'><div class='kpi-label'>With Disorders</div><div class='kpi-value'>{}</div></div>".format(disorder_count), unsafe_allow_html=True)
 
 # 4. NAVIGATION MENU
-current_tab = st.radio("", ["Overview & Dataset", "Sleep Profile Analytics", "Model Parameters & Prediction"], label_visibility="collapsed")
+current_tab = st.radio("Navigation", ["Overview & Dataset", "Sleep Profile Analytics", "Model Parameters & Prediction"], label_visibility="collapsed")
 st.markdown("<br>", unsafe_allow_html=True)
 
 st.sidebar.markdown("---")
@@ -176,16 +176,19 @@ if current_tab == "Overview & Dataset":
     with col_g1:
         st.write("#### **Distribution of Sleep Disorders**")
         disorder_counts = filtered_df['Sleep Disorder'].value_counts()
-        fig1 = px.histogram(filtered_df, x='Sleep Disorder', color='Sleep Disorder', 
-                            color_discrete_map={'None': '#10B981', 'Insomnia': '#F59E0B', 'Sleep Apnea': '#EF4444'}, template="plotly_dark")
-        fig1.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', showlegend=False)
-        st.plotly_chart(fig1, use_container_width=True)
+        if len(filtered_df) > 0:
+            fig1 = px.histogram(filtered_df, x='Sleep Disorder', color='Sleep Disorder', template="plotly_dark")
+            fig1.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', showlegend=False,
+                              colorway=['#10B981', '#F59E0B', '#EF4444'])
+            st.plotly_chart(fig1, width='stretch')
+        else:
+            st.warning("No data available for this filter selection")
         
     with col_g2:
         st.write("#### **Age Distribution (Filtered Cohort)**")
         fig2 = px.histogram(filtered_df, x='Age', nbins=15, color_discrete_sequence=['#3B82F6'], template="plotly_dark")
         fig2.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', bargap=0.1)
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width='stretch')
     
     # Add insights based on filters
     st.markdown("---")
@@ -198,7 +201,7 @@ if current_tab == "Overview & Dataset":
         st.metric("Average Daily Steps", f"{avg_steps:.0f}", delta=f"({filtered_df['Daily Steps'].std():.0f} std)")
     
     st.write("#### **Dataset Logs** — Filtered Row Count: {}".format(len(filtered_df)))
-    st.dataframe(filtered_df, hide_index=True, use_container_width=True)
+    st.dataframe(filtered_df, hide_index=True, width='stretch')
 
 # TAB 2: SLEEP PROFILE ANALYTICS
 elif current_tab == "Sleep Profile Analytics":
@@ -214,7 +217,7 @@ elif current_tab == "Sleep Profile Analytics":
             fig_box = px.box(filtered_df, x='Sleep Disorder', y=factor, color='Sleep Disorder',
                              color_discrete_map={'None': '#10B981', 'Insomnia': '#F59E0B', 'Sleep Apnea': '#EF4444'}, template="plotly_dark")
             fig_box.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', showlegend=False)
-            st.plotly_chart(fig_box, use_container_width=True, config={'displayModeBar': False})
+            st.plotly_chart(fig_box, width='stretch', config={'displayModeBar': False})
         else:
             st.warning("No data matches your filters. Adjust the filters above.")
     
@@ -227,7 +230,7 @@ elif current_tab == "Sleep Profile Analytics":
             corr_matrix = df_heat[corr_cols].corr()
             fig_heat = px.imshow(corr_matrix, text_auto='.2f', color_continuous_scale='balance', template="plotly_dark")
             fig_heat.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
-            st.plotly_chart(fig_heat, use_container_width=True, config={'displayModeBar': False})
+            st.plotly_chart(fig_heat, width='stretch', config={'displayModeBar': False})
         else:
             st.warning("Not enough data for correlation analysis.")
 
@@ -269,13 +272,13 @@ elif current_tab == "Model Parameters & Prediction":
         fig_cm = px.imshow(cm, labels=dict(x="Predicted", y="Actual", color="Count"),
                           x=classes, y=classes, color_continuous_scale="Blues", template="plotly_dark")
         fig_cm.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
-        st.plotly_chart(fig_cm, use_container_width=True)
+        st.plotly_chart(fig_cm, width='stretch')
     
     with col_cm2:
         st.write("#### **Classification Report**")
         report = classification_report(y_test, y_pred, output_dict=True)
         report_df = pd.DataFrame(report).transpose()
-        st.dataframe(report_df, use_container_width=True)
+        st.dataframe(report_df, width='stretch')
     
     st.write("### **Interactive Prediction Tool**")
     st.info(f"Currently active: **{chosen_model}** | Accuracy: **{accuracy:.2%}** | Dataset: **{len(filtered_df)} filtered records**")
@@ -323,7 +326,7 @@ elif current_tab == "Model Parameters & Prediction":
         "- Example: In **120/80 mmHg**, **80** is the diastolic pressure."
     )
     
-    if st.button("Run Predictive Classification", type="primary", use_container_width=True):
+    if st.button("Run Predictive Classification", type="primary", width='stretch'):
         user_df = pd.DataFrame([{
             'Gender': u_gender, 'Age': u_age, 'Occupation': u_job,
             'Sleep Duration': u_duration, 'Quality of Sleep': u_quality,
